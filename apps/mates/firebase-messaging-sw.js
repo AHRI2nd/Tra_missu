@@ -8,7 +8,7 @@ try {
 const CACHE_NAME = "dmddo-mates-shell-v2";
 const APP_FILES = [
   "./index.html",
-  "./dmddo.css?v=18",
+  "./dmddo.css?v=19",
   "./dmddo.js",
   "../../manifests/mates.webmanifest",
   "../../assets/brand/dmddo-icon-mates.svg",

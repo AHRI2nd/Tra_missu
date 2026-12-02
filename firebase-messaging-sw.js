@@ -8,7 +8,7 @@ try {
 const CACHE_NAME = "dmddo-shell-v22";
 const APP_FILES = [
   "./dmddo.html",
-  "./dmddo.css?v=18",
+  "./dmddo.css?v=19",
   "./dmddo.js",
   "./manifests/misu.webmanifest",
   "./manifests/milli.webmanifest",

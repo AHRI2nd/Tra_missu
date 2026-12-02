@@ -8,7 +8,7 @@ try {
 const CACHE_NAME = "dmddo-misu-shell-v2";
 const APP_FILES = [
   "./index.html",
-  "./dmddo.css?v=18",
+  "./dmddo.css?v=19",
   "./dmddo.js",
   "../../manifests/misu.webmanifest",
   "../../assets/brand/dmddo-icon.svg",
