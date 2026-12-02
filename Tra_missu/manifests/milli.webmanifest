@@ -1,0 +1,26 @@
+{
+  "name": "밀리",
+  "short_name": "밀리",
+  "description": "밀리, 가족과 약속과 일정을 함께 나누는 앱",
+  "lang": "ko-KR",
+  "start_url": "../apps/milli/",
+  "scope": "../apps/milli/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffaf4",
+  "theme_color": "#fbf1e5",
+  "icons": [
+    {
+      "src": "../assets/brand/dmddo-icon-milli-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/brand/dmddo-icon-milli-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

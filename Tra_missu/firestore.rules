@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(coupleId) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/couples/$(coupleId)).data.members;
+    }
+
+    function validAppPairing(pairing) {
+      return pairing is map
+        && pairing.keys().hasOnly(['coupleId', 'coupleIds', 'displayName', 'lastMissYouAt'])
+        && (!('coupleId' in pairing) || pairing.coupleId is string)
+        && (!('coupleIds' in pairing) || pairing.coupleIds is list)
+        && (!('displayName' in pairing)
+          || (pairing.displayName is string && pairing.displayName.size() <= 24))
+        && (!('lastMissYouAt' in pairing) || pairing.lastMissYouAt is timestamp);
+    }
+
+    function validPairings(pairings) {
+      return pairings is map
+        && pairings.keys().hasOnly(['milli', 'mates'])
+        && (!('milli' in pairings) || validAppPairing(pairings.milli))
+        && (!('mates' in pairings) || validAppPairing(pairings.mates));
+    }
+
+    function appPairingServerFieldsUnchanged(appMode) {
+      let before = resource.data.get('pairings', {}).get(appMode, {});
+      let after = request.resource.data.get('pairings', {}).get(appMode, {});
+      return before.get('coupleId', null) == after.get('coupleId', null)
+        && before.get('coupleIds', []) == after.get('coupleIds', [])
+        && before.get('lastMissYouAt', null) == after.get('lastMissYouAt', null);
+    }
+
+    function pairingsServerFieldsUnchanged() {
+      return appPairingServerFieldsUnchanged('milli')
+        && appPairingServerFieldsUnchanged('mates');
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['displayName', 'fcmToken', 'pairings'])
+        && (!('pairings' in request.resource.data) || validPairings(request.resource.data.pairings));
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'fcmToken', 'pairings'])
+        && (!('pairings' in request.resource.data) || validPairings(request.resource.data.pairings))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pairings'])
+          || pairingsServerFieldsUnchanged());
+      allow delete: if false;
+    }
+
+    match /couples/{coupleId} {
+      allow read: if isMember(coupleId);
+      allow create, delete: if false;
+      allow update: if isMember(coupleId)
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['meeting', 'updatedAt'])
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.meeting == null;
+
+      match /meetings/{meetingId} {
+        allow read: if isMember(coupleId);
+        allow create, update: if false;
+        allow delete: if isMember(coupleId);
+      }
+
+      match /calendarEvents/{eventId} {
+        allow read: if isMember(coupleId);
+        allow create: if isMember(coupleId)
+          && request.resource.data.keys().hasOnly(['eventName', 'startDate', 'startTime', 'endDate', 'endTime', 'time', 'note', 'createdBy', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['eventName', 'startDate', 'endDate', 'createdBy', 'updatedAt'])
+          && request.resource.data.eventName is string
+          && request.resource.data.eventName.size() > 0
+          && request.resource.data.eventName.size() <= 80
+          && request.resource.data.startDate is string
+          && request.resource.data.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.endDate is string
+          && request.resource.data.endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && (('startTime' in request.resource.data && 'endTime' in request.resource.data
+              && request.resource.data.startTime is string
+              && request.resource.data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+              && request.resource.data.endTime is string
+              && request.resource.data.endTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+              && (request.resource.data.startDate < request.resource.data.endDate
+                || (request.resource.data.startDate == request.resource.data.endDate
+                  && request.resource.data.startTime <= request.resource.data.endTime)))
+            || (!('startTime' in request.resource.data) && !('endTime' in request.resource.data)))
+          && (!('time' in request.resource.data)
+            || (request.resource.data.time is string
+              && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))
+          && (!('note' in request.resource.data)
+            || (request.resource.data.note is string
+              && request.resource.data.note.size() <= 500))
+          && request.resource.data.startDate <= request.resource.data.endDate
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.updatedAt is timestamp;
+        allow update, delete: if false;
+      }
+
+      match /proposals/{proposalId} {
+        allow read: if isMember(coupleId);
+        allow write: if false;
+      }
+
+      match /events/{eventId} {
+        allow read: if isMember(coupleId);
+        allow write: if false;
+      }
+    }
+
+    match /invites/{inviteCode} {
+      allow read, write: if false;
+    }
+  }
+}
