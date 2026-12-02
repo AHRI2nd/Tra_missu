@@ -1,0 +1,26 @@
+{
+  "name": "미슈",
+  "short_name": "미슈",
+  "description": "미슈(Miss You), 연인과 다음 만남을 함께 기다리는 앱",
+  "lang": "ko-KR",
+  "start_url": "../apps/misu/",
+  "scope": "../apps/misu/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8fa",
+  "theme_color": "#fff0f4",
+  "icons": [
+    {
+      "src": "../assets/brand/dmddo-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/brand/dmddo-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
