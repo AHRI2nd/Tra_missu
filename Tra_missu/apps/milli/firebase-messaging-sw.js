@@ -5,10 +5,10 @@ try {
   console.info("Firebase config is missing; background push is disabled.", error);
 }
 
-const CACHE_NAME = "dmddo-milli-shell-v3";
+const CACHE_NAME = "dmddo-milli-shell-v4";
 const APP_FILES = [
   "./index.html",
-  "./dmddo.css?v=19",
+  "./dmddo.css?v=21",
   "./dmddo.js",
   "../../manifests/milli.webmanifest",
   "../../assets/brand/dmddo-icon-milli.svg",

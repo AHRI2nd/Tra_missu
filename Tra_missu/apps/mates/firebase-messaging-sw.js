@@ -5,10 +5,10 @@ try {
   console.info("Firebase config is missing; background push is disabled.", error);
 }
 
-const CACHE_NAME = "dmddo-mates-shell-v2";
+const CACHE_NAME = "dmddo-mates-shell-v3";
 const APP_FILES = [
   "./index.html",
-  "./dmddo.css?v=18",
+  "./dmddo.css?v=21",
   "./dmddo.js",
   "../../manifests/mates.webmanifest",
   "../../assets/brand/dmddo-icon-mates.svg",
