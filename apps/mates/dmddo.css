@@ -386,6 +386,11 @@ select.group-selector {
   font: inherit;
 }
 
+input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 textarea {
   min-height: 86px;
   padding: 12px 13px;

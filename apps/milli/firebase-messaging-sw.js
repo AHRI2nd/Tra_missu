@@ -8,7 +8,7 @@ try {
 const CACHE_NAME = "dmddo-milli-shell-v3";
 const APP_FILES = [
   "./index.html",
-  "./dmddo.css?v=19",
+  "./dmddo.css?v=20",
   "./dmddo.js",
   "../../manifests/milli.webmanifest",
   "../../assets/brand/dmddo-icon-milli.svg",
