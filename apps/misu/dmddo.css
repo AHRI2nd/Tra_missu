@@ -375,7 +375,8 @@ input, textarea {
   font-size: 14px;
 }
 
-input[type="time"] {
+input[type="time"],
+input[type="datetime-local"] {
   -webkit-appearance: none;
   appearance: none;
 }
